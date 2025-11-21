@@ -1,0 +1,35 @@
+diff --git a/files/entry.js b/files/entry.js
+index e22bb65ec3b815895f9f82fb81857de804fa85d3..af0ff9f1078bbb34e2d3649470f0681815d3f30b 100644
+--- a/files/entry.js
++++ b/files/entry.js
+@@ -7,6 +7,7 @@ import {
+ 	splitCookiesFromHeaders
+ } from './headers';
+ import { app, HttpResponse } from '@azure/functions';
++import { Readable } from 'stream';
+ 
+ // replaced at build time
+ // @ts-expect-error
+@@ -64,7 +65,9 @@ app.http('sk_render', {
+ 			context.log(`SK headers: ${JSON.stringify(Object.fromEntries(rendered.headers.entries()))}`);
+ 			context.log(`Response: ${JSON.stringify(rendered)}`);
+ 		}
+-
++		if (httpRequest.headers.get('x-ms-original-url')?.includes('/stream')) {
++			rendered.headers.set("content-type", "text/event-stream");
++		}
+ 		return toResponse(rendered);
+ 	}
+ });
+@@ -113,9 +116,8 @@ async function toResponse(rendered) {
+ 
+ 	return new HttpResponse({
+ 		status: rendered.status,
+-		body: rendered.body,
++		body: Readable.fromWeb(rendered.body),
+ 		headers,
+-		cookies,
+-		enableContentNegotiation: false
++		cookies
+ 	});
+ }

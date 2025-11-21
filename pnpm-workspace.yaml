@@ -1,0 +1,5 @@
+onlyBuiltDependencies:
+  - esbuild
+
+patchedDependencies:
+  svelte-adapter-azure-swa: patches/svelte-adapter-azure-swa.patch
